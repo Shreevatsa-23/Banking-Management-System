@@ -1,0 +1,9 @@
+<?php
+require 'config.php'; require_login(); $id=(int)$_SESSION['customer_id'];
+$stmt=$conn->prepare("SELECT name,email,phone,balance,account_number,created_at FROM customers WHERE id=?"); $stmt->bind_param('i',$id); $stmt->execute(); $user=$stmt->get_result()->fetch_assoc();
+$stmt=$conn->prepare("SELECT COUNT(*) total FROM transactions WHERE sender_id=? OR receiver_id=?"); $stmt->bind_param('ii',$id,$id); $stmt->execute(); $count=$stmt->get_result()->fetch_assoc()['total'];
+$page_title='Dashboard'; require 'header.php'; ?>
+<div class="welcome"><div><p class="eyebrow">CUSTOMER DASHBOARD</p><h1>Welcome, <?=e($user['name'])?> 👋</h1><p class="muted">Here is your account overview.</p></div><a class="btn" href="transfer.php">＋ New transfer</a></div>
+<div class="grid three"><div class="stat"><span>Available balance</span><strong>₹<?=number_format($user['balance'],2)?></strong></div><div class="stat"><span>Account number</span><strong class="small-value"><?=e($user['account_number'])?></strong></div><div class="stat"><span>Total transactions</span><strong><?=e($count)?></strong></div></div>
+<div class="grid two"><section class="panel"><h3>Account Details</h3><p><b>Name:</b> <?=e($user['name'])?></p><p><b>Email:</b> <?=e($user['email'])?></p><p><b>Phone:</b> <?=e($user['phone'])?></p><p><b>Member since:</b> <?=e(date('d M Y',strtotime($user['created_at'])))?></p></section><section class="panel"><h3>Quick Actions</h3><p><a href="transfer.php">Transfer money →</a></p><p><a href="transactions.php">View transaction history →</a></p><p><a href="loan.php">Apply for a loan →</a></p></section></div>
+<?php require 'footer.php'; ?>

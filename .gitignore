@@ -1,0 +1,21 @@
+# Temporary files
+*.log
+*.tmp
+
+# Database backups
+*.sql.zip
+*.bak
+
+# Environment files
+.env
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+
+setup_admin.php

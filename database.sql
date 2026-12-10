@@ -1,0 +1,43 @@
+CREATE DATABASE IF NOT EXISTS bankdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bankdb;
+
+CREATE TABLE IF NOT EXISTS customers (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ email VARCHAR(150) NOT NULL UNIQUE,
+ phone VARCHAR(25) NOT NULL,
+ password VARCHAR(255) NOT NULL,
+ balance DECIMAL(12,2) NOT NULL DEFAULT 1000.00,
+ account_number VARCHAR(20) NOT NULL UNIQUE,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS transactions (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ sender_id INT NOT NULL,
+ receiver_id INT NOT NULL,
+ amount DECIMAL(12,2) NOT NULL,
+ transaction_type VARCHAR(30) NOT NULL DEFAULT 'transfer',
+ description VARCHAR(180) DEFAULT 'Money transfer',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(sender_id) REFERENCES customers(id),
+ FOREIGN KEY(receiver_id) REFERENCES customers(id),
+ INDEX(sender_id), INDEX(receiver_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS loans (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ customer_id INT NOT NULL,
+ amount DECIMAL(12,2) NOT NULL,
+ purpose TEXT NOT NULL,
+ status ENUM('Pending','Approved','Rejected') NOT NULL DEFAULT 'Pending',
+ applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ processed_at DATETIME NULL,
+ FOREIGN KEY(customer_id) REFERENCES customers(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS admins (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(80) NOT NULL UNIQUE,
+ password VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
